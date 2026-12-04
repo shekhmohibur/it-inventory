@@ -8,13 +8,14 @@ export default function AppShell({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-[#16115E] lg:h-screen lg:overflow-hidden">
+    <div className="flex h-screen overflow-hidden bg-slate-50 text-[#16115E]">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex min-w-0 flex-1 flex-col lg:overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Topbar onMenuClick={() => setSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto max-w-6xl space-y-6">{children}</div>
+
+        <main className="w-full flex-1 overflow-y-auto p-3 sm:p-4 lg:p-5">
+          {children}
         </main>
       </div>
     </div>
