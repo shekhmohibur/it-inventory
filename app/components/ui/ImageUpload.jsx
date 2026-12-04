@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react';
 import { Upload, X, Building2 } from 'lucide-react';
+import { useToast } from '@/app/components/ui/ToastProvider';
 
 export default function ImageUpload({
   name = 'logo',
@@ -11,19 +12,20 @@ export default function ImageUpload({
   const [preview, setPreview] = useState(defaultPreview);
   const [removed, setRemoved] = useState(false);
   const fileInputRef = useRef(null);
+  const toast = useToast();
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      alert('Please select a valid image file (PNG, JPG, WebP, SVG).');
+      toast.error('Invalid File Type', 'Please select a PNG, JPG, WebP, or SVG image.');
       e.target.value = '';
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      alert('Image must be smaller than 2MB.');
+      toast.error('File Too Large', 'Image size must be smaller than 2MB.');
       e.target.value = '';
       return;
     }
@@ -47,11 +49,9 @@ export default function ImageUpload({
         {label}
       </label>
 
-      {/* Hidden flag so Server Action knows if existing image was cleared */}
       <input type="hidden" name="removeLogo" value={removed ? 'true' : 'false'} />
 
       <div className="flex items-center gap-4">
-        {/* Preview Box */}
         <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
           {preview ? (
             <>
@@ -74,7 +74,6 @@ export default function ImageUpload({
           )}
         </div>
 
-        {/* Upload Trigger */}
         <div className="flex-1">
           <input
             ref={fileInputRef}

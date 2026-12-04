@@ -1,5 +1,6 @@
 import './globals.css';
 import AppShell from '@/app/components/layout/AppShell';
+import { ToastProvider } from '@/app/components/ui/ToastProvider';
 
 export const metadata = {
   title: 'IT Inventory System',
@@ -10,7 +11,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <AppShell>{children}</AppShell>
+        <ToastProvider>
+          <AppShell>{children}</AppShell>
+        </ToastProvider>
       </body>
     </html>
   );

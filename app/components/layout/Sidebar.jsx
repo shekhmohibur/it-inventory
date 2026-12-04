@@ -11,11 +11,15 @@ import {
   Server,
   X,
   Network,
+  Puzzle,
+  Users,
 } from 'lucide-react';
 
 const masterSubMenu = [
   { name: 'Company', href: '/master/company', icon: Building2 },
   { name: 'Department', href: '/master/department', icon: Network },
+  { name: 'Section', href: '/master/section', icon: Puzzle },
+  { name: 'Employee', href: '/master/employee', icon: Users },
 ];
 
 export default function Sidebar({ isOpen, onClose }) {

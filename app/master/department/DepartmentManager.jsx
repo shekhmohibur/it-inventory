@@ -4,6 +4,8 @@ import { useState, useTransition } from 'react';
 import { SquarePen, Trash2, Network, Building2 } from 'lucide-react';
 import CrudTableCard from '@/app/components/ui/CrudTableCard';
 import Modal from '@/app/components/ui/Modal';
+import ConfirmModal from '@/app/components/ui/ConfirmModal';
+import { useToast } from '@/app/components/ui/ToastProvider';
 import {
   createDepartment,
   updateDepartment,
@@ -13,7 +15,9 @@ import {
 export default function DepartmentManager({ initialData, companiesList }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingDept, setEditingDept] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [isPending, startTransition] = useTransition();
+  const toast = useToast();
 
   const openAddModal = () => {
     setEditingDept(null);
@@ -29,18 +33,22 @@ export default function DepartmentManager({ initialData, companiesList }) {
     startTransition(async () => {
       if (editingDept) {
         await updateDepartment(editingDept.id, formData);
+        toast.success('Department Updated', `${formData.get('name')} has been updated.`);
       } else {
         await createDepartment(formData);
+        toast.success('Department Added', `${formData.get('name')} has been created.`);
       }
       setIsModalOpen(false);
       setEditingDept(null);
     });
   };
 
-  const handleDelete = (dept) => {
-    if (!confirm(`Delete department "${dept.name}"?`)) return;
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
     startTransition(async () => {
-      await deleteDepartment(dept.id);
+      await deleteDepartment(deleteTarget.id);
+      toast.success('Department Deleted', `${deleteTarget.name} was removed.`);
+      setDeleteTarget(null);
     });
   };
 
@@ -121,7 +129,7 @@ export default function DepartmentManager({ initialData, companiesList }) {
           </button>
           <button
             type="button"
-            onClick={() => handleDelete(row)}
+            onClick={() => setDeleteTarget(row)}
             disabled={isPending}
             title="Delete Department"
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-[#FF653F]/10 hover:text-[#FF653F] disabled:opacity-50"
@@ -209,6 +217,16 @@ export default function DepartmentManager({ initialData, companiesList }) {
           </div>
         </form>
       </Modal>
+
+      {/* Custom Delete Confirmation Modal */}
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        isPending={isPending}
+        title="Delete Department"
+        message={`Are you sure you want to delete "${deleteTarget?.name}"? All linked sections will also be removed.`}
+      />
     </>
   );
 }

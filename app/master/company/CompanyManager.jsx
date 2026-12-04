@@ -4,7 +4,9 @@ import { useState, useTransition } from 'react';
 import { SquarePen, Trash2, MapPin, Building2 } from 'lucide-react';
 import CrudTableCard from '@/app/components/ui/CrudTableCard';
 import Modal from '@/app/components/ui/Modal';
+import ConfirmModal from '@/app/components/ui/ConfirmModal';
 import ImageUpload from '@/app/components/ui/ImageUpload';
+import { useToast } from '@/app/components/ui/ToastProvider';
 import {
   createCompany,
   updateCompany,
@@ -14,7 +16,9 @@ import {
 export default function CompanyManager({ initialData }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCompany, setEditingCompany] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [isPending, startTransition] = useTransition();
+  const toast = useToast();
 
   const openAddModal = () => {
     setEditingCompany(null);
@@ -30,18 +34,22 @@ export default function CompanyManager({ initialData }) {
     startTransition(async () => {
       if (editingCompany) {
         await updateCompany(editingCompany.id, formData);
+        toast.success('Company Updated', `${formData.get('name')} has been updated.`);
       } else {
         await createCompany(formData);
+        toast.success('Company Added', `${formData.get('name')} has been created.`);
       }
       setIsModalOpen(false);
       setEditingCompany(null);
     });
   };
 
-  const handleDelete = (company) => {
-    if (!confirm(`Delete "${company.name}"?`)) return;
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
     startTransition(async () => {
-      await deleteCompany(company.id);
+      await deleteCompany(deleteTarget.id);
+      toast.success('Company Deleted', `${deleteTarget.name} was removed.`);
+      setDeleteTarget(null);
     });
   };
 
@@ -51,7 +59,6 @@ export default function CompanyManager({ initialData }) {
       header: 'COMPANY',
       render: (row) => (
         <div className="flex items-center gap-3.5">
-          {/* Uploaded Logo or Fallback Icon */}
           <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 text-[#3730AA]">
             {row.logoUrl ? (
               <img
@@ -63,8 +70,6 @@ export default function CompanyManager({ initialData }) {
               <Building2 className="h-5 w-5" />
             )}
           </div>
-
-          {/* Company Name + Address Subtitle */}
           <div>
             <div className="font-bold text-[#16115E]">{row.name}</div>
             <div className="mt-0.5 flex items-center gap-1 text-xs text-slate-400">
@@ -133,10 +138,9 @@ export default function CompanyManager({ initialData }) {
           </button>
           <button
             type="button"
-            onClick={() => handleDelete(row)}
-            disabled={isPending}
+            onClick={() => setDeleteTarget(row)}
             title="Delete Company"
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-[#FF653F]/10 hover:text-[#FF653F] disabled:opacity-50"
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-[#FF653F]/10 hover:text-[#FF653F]"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -158,7 +162,7 @@ export default function CompanyManager({ initialData }) {
         emptyMessage="No companies found. Click '+ Add Company' to create one."
       />
 
-      {/* Add / Edit Company Modal */}
+      {/* Add / Edit Modal */}
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -232,6 +236,16 @@ export default function CompanyManager({ initialData }) {
           </div>
         </form>
       </Modal>
+
+      {/* Custom Delete Confirmation Modal */}
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        isPending={isPending}
+        title="Delete Company"
+        message={`Are you sure you want to delete "${deleteTarget?.name}"? All linked departments and sections will also be removed.`}
+      />
     </>
   );
 }

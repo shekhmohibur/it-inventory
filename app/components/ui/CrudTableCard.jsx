@@ -12,6 +12,7 @@ export default function CrudTableCard({
   onAddClick,
   itemLabel = 'entries',
   emptyMessage = 'No records found.',
+  toolbarExtra = null,
 }) {
   const [search, setSearch] = useState('');
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -53,6 +54,7 @@ export default function CrudTableCard({
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
       {/* Top Action Bar: Search Left | Print + Add Right */}
+      {toolbarExtra}
       <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         {/* Search Input */}
         <div className="relative w-full sm:max-w-xs">
